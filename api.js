@@ -60,7 +60,7 @@ async function dedupedFetch(key, label, fn) {
   return promise;
 }
 
-const MOCK_MODE = true; // flip to false when ready for live Open-Meteo calls
+const MOCK_MODE = false; // flip to false when ready for live Open-Meteo calls
 const ARCHIVE_RETRY_DELAY_MS = 500;
 
 const MOCK_LOCATION = {

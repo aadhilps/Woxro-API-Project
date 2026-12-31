@@ -833,49 +833,42 @@ export function renderAqPollutants(container, aqResult) {
       const dashOffset = (circumference * (1 - ratio)).toFixed(2);
       const displayVal = fmt(p.raw, p.decimals);
 
-      return `
-        <div class="rounded-xl bg-white p-3.5 md:p-4 flex items-center gap-3.5">
-          <!-- Simple O-Ring with centered number -->
-          <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
-            <svg viewBox="0 0 56 56" class="w-14 h-14 -rotate-90" aria-hidden="true">
-              <circle
-                cx="28"
-                cy="28"
-                r="${radius}"
-                fill="none"
-                stroke="#e2e8f0"
-                stroke-width="4.5"
-              />
-              <circle
-                cx="28"
-                cy="28"
-                r="${radius}"
-                fill="none"
-                stroke="${stroke}"
-                stroke-width="4.5"
-                stroke-linecap="round"
-                stroke-dasharray="${circumference.toFixed(2)}"
-                stroke-dashoffset="${dashOffset}"
-                class="transition-all duration-500"
-              />
-            </svg>
-            <span class="absolute text-xs font-semibold tabular-nums text-slate-900 leading-none">
-              ${displayVal}
-            </span>
-          </div>
+        return `
+  <div class="rounded-xl bg-white p-3 sm:p-3.5 md:p-4 flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+    <!-- Simple O-Ring with centered number -->
+    <div class="relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">
+      <svg viewBox="0 0 56 56" class="w-12 h-12 sm:w-14 sm:h-14 -rotate-90" aria-hidden="true">
+        <circle cx="28" cy="28" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="4.5" />
+        <circle
+          cx="28"
+          cy="28"
+          r="${radius}"
+          fill="none"
+          stroke="${stroke}"
+          stroke-width="4.5"
+          stroke-linecap="round"
+          stroke-dasharray="${circumference.toFixed(2)}"
+          stroke-dashoffset="${dashOffset}"
+          class="transition-all duration-500"
+        />
+      </svg>
+      <span class="absolute text-[11px] sm:text-xs font-semibold tabular-nums text-slate-900 leading-none">
+        ${displayVal}
+      </span>
+    </div>
 
-          <!-- Title & unit on the right -->
-          <div class="min-w-0 flex-1">
-            <p class="text-sm font-semibold text-slate-900 truncate">${p.symbol}</p>
-            <p class="text-[11px] text-slate-500 truncate">${p.name}</p>
-            <div class="flex items-center gap-2 mt-1 text-[10px] text-slate-400 tabular-nums">
-              <span>${p.unit}</span>
-              <span>·</span>
-              <span class="font-medium text-slate-600">${status}</span>
-            </div>
-          </div>
-        </div>
-      `;
+    <!-- Title, subtitle & unit/status on the right -->
+    <div class="min-w-0 flex-1">
+      <p class="text-sm font-semibold text-slate-900 truncate">${p.symbol}</p>
+      <p class="text-[11px] text-slate-500 truncate" title="${p.name}">${p.name}</p>
+      <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1 text-[10px] text-slate-400 tabular-nums leading-tight">
+        <span class="whitespace-nowrap">${p.unit}</span>
+        <span aria-hidden="true">·</span>
+        <span class="font-medium text-slate-600 whitespace-nowrap">${status}</span>
+      </div>
+    </div>
+  </div>
+`;
     })
     .join("");
 }

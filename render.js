@@ -859,14 +859,14 @@ export function renderAqPollutants(container, aqResult) {
 
     <!-- Title, subtitle & unit/status on the right -->
     <div class="min-w-0 flex-1">
-      <p class="text-sm font-semibold text-slate-900 truncate">${p.symbol}</p>
-      <p class="text-[11px] text-slate-500 truncate" title="${p.name}">${p.name}</p>
-      <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1 text-[10px] text-slate-400 tabular-nums leading-tight">
-        <span class="whitespace-nowrap">${p.unit}</span>
-        <span aria-hidden="true">·</span>
-        <span class="font-medium text-slate-600 whitespace-nowrap">${status}</span>
-      </div>
-    </div>
+  <p class="text-sm font-semibold text-slate-900 truncate">${p.symbol}</p>
+  <p class="text-[11px] text-slate-500 leading-snug break-words" title="${p.name}">${p.name}</p>
+  <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1 text-[10px] text-slate-400 tabular-nums leading-tight">
+    <span class="whitespace-nowrap">${p.unit}</span>
+    <span aria-hidden="true">·</span>
+    <span class="font-medium text-slate-600 whitespace-nowrap">${status}</span>
+  </div>
+</div>
   </div>
 `;
     })

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>weatherly.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Agbalumo&family=Outfit:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" href="assets/7133364 (1).png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Outfit", "system-ui", "sans-serif"],
+            brand: ["Agbalumo", "cursive"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    @keyframes lightning-flash {
+  0%, 92%, 100% { opacity: 0; }
+  93% { opacity: 0.72; }
+  94.5% { opacity: 0.1; }
+  96% { opacity: 0.55; }
+  97.5% { opacity: 0; }
+}
+
+
+    @keyframes aqi-dot-pop {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes cloud-drift {
+      0% { transform: translateX(-180px); opacity: 0; }
+      15% { opacity: 0.35; }
+      85% { opacity: 0.35; }
+      100% { transform: translateX(520px); opacity: 0; }
+    }
+
+    @keyframes rain-mist-fall {
+      0% { transform: translate3d(0, -70px, 0); opacity: 0; }
+      12% { opacity: 0.45; }
+      88% { opacity: 0.35; }
+      100% { transform: translate3d(0, 720px, 0); opacity: 0; }
+    }
+
+    @keyframes aqi-halo-breathe {
+      0%, 100% { transform: translate(-50%, 0) scale(1); opacity: 0.55; }
+      50% { transform: translate(-50%, 16px) scale(1.14); opacity: 0.85; }
+    }
+
+    @keyframes snow-mist-fall {
+      0% { transform: translate3d(0, -24px, 0); opacity: 0; }
+      20% { opacity: 0.55; }
+      50% { transform: translate3d(22px, 280px, 0); }
+      80% { opacity: 0.45; }
+      100% { transform: translate3d(-14px, 680px, 0); opacity: 0; }
+    }
+
+    @keyframes light-leak-drift {
+      0% { transform: translate(-12%, -8%) scale(1); opacity: 0.55; }
+      50% { transform: translate(14%, 10%) scale(1.16); opacity: 0.9; }
+      100% { transform: translate(-12%, -8%) scale(1); opacity: 0.55; }
+    }
+
+    @keyframes lightning-flash {
+  0%, 90%, 100% { opacity: 0; }
+  92% { opacity: calc(0.75 * var(--flash-peak, 1)); }
+  94% { opacity: 0.1; }
+  96% { opacity: calc(0.6 * var(--flash-peak, 1)); }
+  98% { opacity: 0; }
+}
+
+    /* Dynamic Hero Card Themes (page background stays fixed neutral) */
+    .hero-card {
+      background: linear-gradient(135deg, #0b5d69 0%, #17788a 52%, #68949e 100%);
+      box-shadow: 0 18px 36px -14px rgba(15, 23, 42, 0.25);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .hero-theme-sunny {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(254, 240, 138, 0.38) 0%, rgba(254, 240, 138, 0) 48%),
+        linear-gradient(135deg, #0b5d69 0%, #157587 52%, #6e9299 100%);
+    }
+
+    .hero-theme-cloudy {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(226, 232, 240, 0.28) 0%, rgba(226, 232, 240, 0) 50%),
+        linear-gradient(135deg, #1e3a5f 0%, #335c81 55%, #6b88a1 100%);
+    }
+
+    .hero-theme-rain {
+      background:
+        radial-gradient(circle at 80% 15%, rgba(125, 211, 252, 0.2) 0%, rgba(125, 211, 252, 0) 50%),
+        linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #334155 100%);
+    }
+
+    .hero-theme-storm {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(167, 139, 250, 0.22) 0%, rgba(167, 139, 250, 0) 48%),
+        linear-gradient(135deg, #111827 0%, #312e81 58%, #475569 100%);
+    }
+
+    .hero-theme-night {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(199, 210, 254, 0.22) 0%, rgba(199, 210, 254, 0) 45%),
+        linear-gradient(135deg, #090d16 0%, #172554 58%, #1e3a8a 100%);
+    }
+
+    /* Air Quality Hero Themes (corresponds to US AQI bands) */
+    .hero-aqi-good {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(110, 231, 183, 0.35) 0%, rgba(110, 231, 183, 0) 48%),
+        linear-gradient(135deg, #064e3b 0%, #047857 52%, #10b981 100%);
+    }
+
+    .hero-aqi-moderate {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(253, 224, 71, 0.35) 0%, rgba(253, 224, 71, 0) 48%),
+        linear-gradient(135deg, #713f12 0%, #a16207 52%, #ca8a04 100%);
+    }
+
+    .hero-aqi-sensitive {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(253, 186, 116, 0.35) 0%, rgba(253, 186, 116, 0) 48%),
+        linear-gradient(135deg, #7c2d12 0%, #c2410c 52%, #ea580c 100%);
+    }
+
+    .hero-aqi-unhealthy {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(252, 165, 165, 0.3) 0%, rgba(252, 165, 165, 0) 48%),
+        linear-gradient(135deg, #7f1d1d 0%, #b91c1c 52%, #dc2626 100%);
+    }
+
+    .hero-aqi-very-unhealthy {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(216, 180, 254, 0.3) 0%, rgba(216, 180, 254, 0) 48%),
+        linear-gradient(135deg, #3b0764 0%, #6b21a8 52%, #9333ea 100%);
+    }
+
+    .hero-aqi-hazardous {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(244, 114, 182, 0.25) 0%, rgba(244, 114, 182, 0) 48%),
+        linear-gradient(135deg, #311022 0%, #701a37 52%, #881337 100%);
+    }
+
+    /* Ensure Tailwind grid sub-tab panels hide cleanly when toggled */
+    #aq-panel-pollutants.hidden,
+    #aq-panel-levels.hidden {
+      display: none;
+    }
+
+    /* Soft floating pill shadow matching the reference screenshot */
+    .hourly-pill-now {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.04);
+      box-shadow:
+        0 14px 34px -6px rgba(15, 23, 42, 0.14),
+        0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    .hourly-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s ease,
+        background-color 0.22s ease;
+    }
+
+    .hourly-pill:hover {
+      background: #ffffff;
+      transform: translateY(-4px);
+      box-shadow:
+        0 14px 30px -8px rgba(15, 23, 42, 0.12),
+        0 4px 10px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Clean subtle horizontal scrollbar for PC */
+    .hourly-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .hourly-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .hourly-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+
+    .hourly-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.65);
+    }
+
+    /* Smooth pop-down / pop-up accordion for 10-day cards */
+    .history-details {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-6px);
+      transition:
+        grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease,
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .history-details[data-open="true"] {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .history-details-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Interactive hero + nested FX hover feedback */
+    #hero-section {
+      cursor: default;
+    }
+
+    #hero-section #weather-fx {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      transform-origin: center top;
+    }
+
+    .aqi-level-pill {
+  background: #ffffff;
+  border-top: 1px solid rgba(15, 23, 42, 0.04);
+  border-right: 1px solid rgba(15, 23, 42, 0.04);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.04);
+  box-shadow:
+    0 6px 16px -6px rgba(15, 23, 42, 0.08),
+    0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.aqi-level-pill:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 14px 30px -8px rgba(15, 23, 42, 0.12),
+    0 4px 10px -2px rgba(15, 23, 42, 0.05);
+}
+
+    @media (hover: hover) and (pointer: fine) {
+      #hero-section:hover {
+        transform: translateY(-2px);
+      }
+
+      #hero-section:hover #weather-fx {
+        transform: scale(1.04);
+        filter: brightness(1.06);
+      }
+    }
+    .fx-lightning {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 72% 18%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(224, 231, 255, 0.45) 38%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: lightning-flash 6.5s ease-in-out infinite;
+  will-change: opacity;
+}
+
+    /* Weather FX layers */
+    .fx-cloud,
+    .fx-rain,
+    .fx-snow,
+    .fx-light-leak,
+    .fx-light-leak-secondary,
+    .fx-aqi-orb {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .fx-cloud {
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.32);
+      filter: blur(24px);
+      animation: cloud-drift linear infinite both;
+    }
+
+    .fx-rain {
+      top: 0;
+      width: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, transparent, rgba(219, 234, 254, 0.65), transparent);
+      filter: blur(2px);
+      animation: rain-mist-fall linear infinite both;
+    }
+
+    .fx-snow {
+      top: 0;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.7);
+      filter: blur(2.5px);
+      animation: snow-mist-fall ease-in-out infinite both;
+    }
+
+    .fx-light-leak {
+      top: -60px;
+      left: -40px;
+      width: 360px;
+      height: 360px;
+      border-radius: 9999px;
+      background: radial-gradient(
+        circle,
+        rgba(254, 240, 138, 0.65) 0%,
+        rgba(251, 146, 60, 0.32) 42%,
+        transparent 72%
+      );
+      filter: blur(28px);
+      mix-blend-mode: screen;
+      animation: light-leak-drift 10s ease-in-out infinite;
+    }
+
+    .fx-light-leak-secondary {
+      top: -20px;
+      right: -80px;
+      width: 300px;
+      height: 300px;
+      border-radius: 9999px;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.5) 0%,
+        rgba(253, 230, 138, 0.28) 48%,
+        transparent 74%
+      );
+      filter: blur(32px);
+      mix-blend-mode: screen;
+      animation: light-leak-drift 14s ease-in-out infinite reverse;
+    }
+
+    .aqi-dot-active {
+      animation: aqi-dot-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    .fx-aqi-orb {
+      top: 0;
+      left: 50%;
+      width: 320px;
+      height: 320px;
+      border-radius: 9999px;
+      filter: blur(34px);
+      mix-blend-mode: screen;
+      animation: aqi-halo-breathe 7s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fx-cloud,
+      .fx-rain,
+      .fx-snow,
+      .fx-light-leak,
+      .fx-light-leak-secondary,
+      .fx-aqi-orb,
+      .aqi-dot-active {
+        animation: none;
+      }
+
+      .hero-card,
+      .hourly-pill,
+      .history-details,
+      #hero-section #weather-fx {
+        transition: none;
+      }
+    }
+  </style>
+
+  <script type="module" src="app.js"></script>
+</head>
+<body
+  id="app-bg"
+  class="min-h-dvh font-sans text-slate-900 bg-slate-100 antialiased flex justify-center p-4 sm:p-6 md:p-8"
+>
+  <main class="w-full max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-5xl flex flex-col gap-5 md:gap-6 pb-8 md:pb-12">
+    <!-- Top Brand Header -->
+    <header class="flex items-center justify-between pt-1">
+      <h1 class="font-brand text-3xl md:text-4xl tracking-wide leading-none text-slate-900">
+        weatherly<span id="brand-dot" class="text-[#f97316] transition-colors duration-500">.</span>
+      </h1>
+
+      <button
+        id="refresh-btn"
+        type="button"
+        title="Refresh weather"
+        aria-label="Refresh weather"
+        class="h-9 w-9 rounded-full bg-white hover:bg-slate-50 border border-slate-200/80 shadow-sm flex items-center justify-center transition active:scale-95"
+      >
+        <svg class="h-4 w-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Search Bar + Live Suggestions -->
+    <div id="search-wrapper" class="relative z-20">
+      <form
+        id="search-form"
+        class="flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 shadow-sm border border-slate-200/70 focus-within:ring-2 focus-within:ring-slate-900/15 transition"
+      >
+        <svg class="h-4 w-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="city-input"
+          type="text"
+          value="Kochi"
+          placeholder="Search city (e.g. Kochi, Kerala)..."
+          autocomplete="off"
+          aria-autocomplete="list"
+          aria-controls="suggestions-list"
+          class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+        />
+        <button
+          type="submit"
+          class="rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 px-3.5 py-1.5 text-xs font-medium text-white transition shrink-0"
+        >
+          Search
+        </button>
+      </form>
+
+      <ul
+        id="suggestions-list"
+        role="listbox"
+        class="hidden absolute left-0 right-0 mt-2 rounded-2xl bg-white text-slate-900 border border-slate-200/70 shadow-lg overflow-hidden z-30 divide-y divide-slate-100"
+      ></ul>
+    </div>
+
+    <!-- View Tabs -->
+    <nav
+      aria-label="Forecast view"
+      class="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 shadow-sm border border-slate-200/70 relative z-10"
+    >
+      <button
+        id="tab-hourly"
+        type="button"
+        aria-pressed="true"
+        class="rounded-xl bg-slate-900 text-white py-2 text-xs font-semibold transition"
+      >
+        Hourly
+      </button>
+      <button
+        id="tab-air-quality"
+        type="button"
+        aria-pressed="false"
+        class="rounded-xl text-slate-500 hover:text-slate-900 py-2 text-xs font-semibold transition"
+      >
+        Air Quality
+      </button>
+      <button
+        id="tab-history"
+        type="button"
+        aria-pressed="false"
+        class="rounded-xl text-slate-500 hover:text-slate-900 py-2 text-xs font-semibold transition"
+      >
+        10 Day
+      </button>
+    </nav>
+
+    <!-- Stage strictly below the search bar -->
+    <div id="weather-stage" class="relative flex flex-col gap-5">
+      <div class="relative z-10 flex flex-col gap-5 md:gap-6">
+        <!-- Error Banner -->
+        <p
+          id="error-box"
+          role="alert"
+          class="hidden rounded-2xl bg-red-600 text-white px-4 py-2.5 text-sm shadow-sm"
+        ></p>
+
+        <!-- Dynamic Weather Hero Card -->
+        <section
+          id="hero-section"
+          class="hero-card hero-theme-sunny relative overflow-hidden rounded-3xl p-6 md:p-8 text-white"
+        >
+          <!-- Weather & AQI animations live INSIDE the hero gradient -->
+          <div
+            id="weather-fx"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          ></div>
+
+          <div
+            id="hero-swap"
+            class="relative z-10 flex items-start justify-between gap-4 transition-opacity duration-200 opacity-100"
+          >
+            <!-- Left: Location, Temp, Metadata -->
+            <div class="min-w-0">
+              <p id="location-subtitle" class="text-[11px] uppercase tracking-[0.2em] text-white/75 mb-1">
+                Current Location
+              </p>
+              <h2 id="city-label" class="text-2xl md:text-3xl font-semibold tracking-tight truncate">
+                Loading...
+              </h2>
+
+              <div class="flex items-start mt-3">
+                <span id="temp-value" class="text-6xl md:text-7xl lg:text-[84px] leading-none font-bold tracking-tight tabular-nums">
+                  --
+                </span>
+                <span id="temp-unit" class="text-3xl md:text-4xl font-light mt-1 text-white/90">°</span>
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs md:text-sm text-white/85 tabular-nums">
+                <span id="feels-like-line">Feels like <strong id="feels-like-value" class="font-semibold text-white">--</strong>°</span>
+                <span class="text-white/40">|</span>
+                <span id="updated-at">Updated --</span>
+              </div>
+            </div>
+
+            <!-- Right: Condition + Icon -->
+            <div class="flex flex-col items-center justify-center shrink-0 pt-2 text-center">
+              <span
+                id="hero-icon"
+                class="w-12 h-12 md:w-14 md:h-14 flex items-center justify-center text-white shrink-0 drop-shadow-sm"
+                aria-hidden="true"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" />
+                  <path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" />
+                  <path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" />
+                  <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+              </span>
+              <p id="condition-label" class="mt-2 text-xs md:text-sm font-semibold text-white/95">
+                Fetching forecast...
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Responsive Card Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 items-start">
+          <!-- Current Conditions Card -->
+          <section class="rounded-2xl bg-white text-slate-900 p-5 md:p-6 shadow-sm border border-slate-200/70 md:col-span-2">
+            <div class="flex items-center justify-between mb-5">
+              <h3 class="text-sm font-semibold text-slate-800">Current Conditions</h3>
+              <span id="day-badge" class="text-xs font-medium text-slate-500">--</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 sm:gap-6 text-center">
+              <!-- Temp -->
+              <div class="flex flex-col md:flex-row items-center md:justify-center md:gap-3.5 md:text-left px-2">
+                <div class="h-12 w-12 shrink-0 rounded-2xl bg-gradient-to-br from-amber-100 via-orange-50 to-rose-100 shadow-sm flex items-center justify-center mb-2.5 md:mb-0">
+                  <svg class="h-7 w-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="tempGrad" x1="18" y1="5" x2="18" y2="32" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#fbbf24" />
+                        <stop offset="55%" stop-color="#f97316" />
+                        <stop offset="100%" stop-color="#ef4444" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="26" cy="10" r="5.5" fill="#fde047" opacity="0.65" />
+                    <path d="M14 7a4 4 0 0 1 8 0v13.2a6.5 6.5 0 1 1-8 0V7Z" fill="#fff7ed" stroke="url(#tempGrad)" stroke-width="2.2" />
+                    <rect x="16.7" y="12" width="2.6" height="10" rx="1.3" fill="url(#tempGrad)" />
+                    <circle cx="18" cy="25.5" r="4" fill="url(#tempGrad)" />
+                    <circle cx="16.8" cy="24.2" r="1.2" fill="#ffffff" opacity="0.7" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-500 mb-0.5">Temp</p>
+                  <p class="text-xl md:text-2xl font-semibold tabular-nums text-slate-900">
+                    <span id="card-temp">--</span>°C
+                  </p>
+                </div>
+              </div>
+
+              <!-- Wind -->
+              <div class="flex flex-col md:flex-row items-center md:justify-center md:gap-3.5 md:text-left px-2">
+                <div class="h-12 w-12 shrink-0 rounded-2xl bg-gradient-to-br from-teal-100 via-cyan-50 to-sky-100 shadow-sm flex items-center justify-center mb-2.5 md:mb-0">
+                  <svg class="h-7 w-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="windGradA" x1="5" y1="14" x2="31" y2="14" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2dd4bf" />
+                        <stop offset="100%" stop-color="#0284c7" />
+                      </linearGradient>
+                      <linearGradient id="windGradB" x1="7" y1="24" x2="29" y2="24" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#38bdf8" />
+                        <stop offset="100%" stop-color="#6366f1" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M5 14h18.5a3.5 3.5 0 1 0-3.5-3.5" stroke="url(#windGradA)" stroke-width="2.8" stroke-linecap="round" />
+                    <path d="M4 19.5h24a3 3 0 1 1-3 3" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M8 25h11.5a2.5 2.5 0 1 1-2.5 2.5" stroke="url(#windGradB)" stroke-width="2.4" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-500 mb-0.5">Wind</p>
+                  <p class="text-xl md:text-2xl font-semibold tabular-nums text-slate-900">
+                    <span id="wind-value">--</span>
+                    <span class="text-xs font-normal text-slate-500">km/h</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Humidity -->
+              <div class="flex flex-col md:flex-row items-center md:justify-center md:gap-3.5 md:text-left px-2">
+                <div class="h-12 w-12 shrink-0 rounded-2xl bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100 shadow-sm flex items-center justify-center mb-2.5 md:mb-0">
+                  <svg class="h-7 w-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="dropGrad" x1="18" y1="5" x2="18" y2="31" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#38bdf8" />
+                        <stop offset="60%" stop-color="#2563eb" />
+                        <stop offset="100%" stop-color="#4f46e5" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M18 5.5C18 5.5 8.5 16.4 8.5 22.5a9.5 9.5 0 0 0 19 0C27.5 16.4 18 5.5 18 5.5Z"
+                      fill="url(#dropGrad)"
+                    />
+                    <path
+                      d="M13.5 22.8a4.8 4.8 0 0 0 3.6 4.6"
+                      stroke="#bae6fd"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                    />
+                    <ellipse cx="14.2" cy="17.8" rx="1.6" ry="2.6" transform="rotate(-18 14.2 17.8)" fill="#ffffff" opacity="0.65" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-500 mb-0.5">Humidity</p>
+                  <p class="text-xl md:text-2xl font-semibold tabular-nums text-slate-900">
+                    <span id="humidity-value">--</span><span class="text-xs font-normal text-slate-500">%</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Hourly Forecast Card -->
+          <section id="hourly-card" class="rounded-2xl bg-white text-slate-900 p-5 md:p-6 shadow-sm border border-slate-200/70 md:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-semibold text-slate-800">Hourly Forecast</h3>
+              <span class="text-xs text-slate-400">Next 12 hours</span>
+            </div>
+
+            <div
+              id="hourly-strip"
+              class="overflow-x-auto pb-3 pt-2 -mx-2 px-2 hourly-scroll"
+            >
+              <p class="text-xs text-slate-500">Loading hourly data...</p>
+            </div>
+          </section>
+
+          <!-- Atmospheric Details Card (visible on Hourly tab) -->
+          <section
+            id="details-card"
+            class="rounded-2xl bg-white text-slate-900 p-5 md:p-6 shadow-sm border border-slate-200/70 md:col-span-2"
+          >
+            <h3 class="text-sm font-semibold text-slate-800 mb-3">Atmosphere &amp; Sun</h3>
+
+            <div class="grid grid-cols-2 gap-x-6 md:gap-x-10">
+              <!-- Row 1, Col 1: Sunrise -->
+              <div class="flex items-center justify-between py-3.5 border-b border-slate-200/70">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="h-9 w-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2v8" />
+                      <path d="m4.93 10.93 1.41 1.41" />
+                      <path d="M2 18h2" />
+                      <path d="M20 18h2" />
+                      <path d="m19.07 10.93-1.41 1.41" />
+                      <path d="M22 22H2" />
+                      <path d="m8 6 4-4 4 4" />
+                      <path d="M16 18a4 4 0 0 0-8 0" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs text-slate-500">Sunrise</p>
+                    <p id="detail-sunrise" class="text-sm md:text-base font-semibold tabular-nums text-slate-900">--</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 1, Col 2: Sunset -->
+              <div class="flex items-center justify-between py-3.5 border-b border-slate-200/70">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="h-9 w-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 10V2" />
+                      <path d="m4.93 10.93 1.41 1.41" />
+                      <path d="M2 18h2" />
+                      <path d="M20 18h2" />
+                      <path d="m19.07 10.93-1.41 1.41" />
+                      <path d="M22 22H2" />
+                      <path d="m16 6-4 4-4-4" />
+                      <path d="M16 18a4 4 0 0 0-8 0" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs text-slate-500">Sunset</p>
+                    <p id="detail-sunset" class="text-sm md:text-base font-semibold tabular-nums text-slate-900">--</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 2, Col 1: Visibility -->
+              <div class="flex items-center justify-between py-3.5 border-b border-slate-200/70">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="h-9 w-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs text-slate-500">Visibility</p>
+                    <p id="detail-visibility" class="text-sm md:text-base font-semibold tabular-nums text-slate-900">--</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 2, Col 2: Moon Phase -->
+              <div class="flex items-center justify-between py-3.5 border-b border-slate-200/70">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="h-9 w-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs text-slate-500">Moon Phase</p>
+                    <p id="detail-moon" class="text-sm md:text-base font-semibold text-slate-900 truncate">--</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 3, Col 1: UV Index -->
+              <div class="flex items-center justify-between pt-3.5 pb-1">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="h-9 w-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2" />
+                      <path d="M12 20v2" />
+                      <path d="m4.93 4.93 1.41 1.41" />
+                      <path d="m17.66 17.66 1.41 1.41" />
+                      <path d="M2 12h2" />
+                      <path d="M20 12h2" />
+                      <path d="m6.34 17.66-1.41 1.41" />
+                      <path d="m19.07 4.93-1.41 1.41" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs text-slate-500">UV Index</p>
+                    <p id="detail-uv" class="text-sm md:text-base font-semibold tabular-nums text-slate-900">--</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 3, Col 2: Pressure -->
+              <div class="flex items-center justify-between pt-3.5 pb-1">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="h-9 w-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m12 14 4-4" />
+                      <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs text-slate-500">Pressure</p>
+                    <p id="detail-pressure" class="text-sm md:text-base font-semibold tabular-nums text-slate-900">--</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Air Quality Card -->
+          <section id="air-quality-card" class="hidden rounded-2xl bg-white text-slate-900 p-5 md:p-6 shadow-sm border border-slate-200/70 md:col-span-2">
+            <div class="flex items-center gap-5">
+              <div class="relative w-32 h-32 shrink-0">
+                <svg id="aqi-ring-svg" viewBox="0 0 120 120" class="w-full h-full"></svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="aqi-value" class="text-2xl font-light tabular-nums text-slate-900 leading-none">--</span>
+                  <span class="text-[10px] tracking-widest uppercase text-slate-400 mt-1">AQI</span>
+                </div>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div id="aqi-accent-bar" class="h-1 w-8 rounded-full bg-emerald-500 mb-2 transition-colors duration-500"></div>
+                <h3 id="aqi-badge" class="text-lg font-medium text-slate-900 leading-tight">--</h3>
+                <p id="aqi-summary" class="text-xs text-slate-500 leading-relaxed mt-1">
+                  Loading air quality data...
+                </p>
+
+                <div class="flex items-center gap-5 mt-3 pt-3 border-t border-slate-100">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-wider text-slate-400">UV Index</p>
+                    <p id="aqi-uv-value" class="text-sm font-semibold tabular-nums text-slate-900">--</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Air Quality Details Card: Pollutants & AQI Scale (visible on Air Quality tab) -->
+          <section
+            id="air-quality-details-card"
+            class="hidden rounded-2xl bg-white text-slate-900 p-5 md:p-6 shadow-sm border border-slate-200/70 md:col-span-2"
+          >
+            <!-- Header + Sub-tabs -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-800">Air Quality Breakdown</h3>
+                <p class="text-xs text-slate-400">Live pollutant levels &amp; US AQI guide</p>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Air quality details"
+                class="inline-grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 w-full sm:w-auto"
+              >
+                <button
+  id="aq-subtab-pollutants"
+  type="button"
+  role="tab"
+  aria-selected="true"
+  class="rounded-lg bg-slate-900 text-white shadow-sm px-3.5 py-1.5 text-xs font-semibold transition"
+>
+  Pollutants
+</button>
+                <button
+                  id="aq-subtab-levels"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  class="rounded-lg text-slate-500 hover:text-slate-900 px-3.5 py-1.5 text-xs font-semibold transition"
+                >
+                  AQI Levels
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub-tab 1: Pollutants (2 cols mobile, 3 cols tablet/PC) -->
+            <div
+              id="aq-panel-pollutants"
+              role="tabpanel"
+              class="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4"
+            >
+              <p class="text-xs text-slate-500 col-span-full">Loading pollutant data...</p>
+            </div>
+
+            <!-- Sub-tab 2: AQI Levels Guide (1 col mobile, 2 cols tablet/PC) -->
+            <div
+              id="aq-panel-levels"
+              role="tabpanel"
+              class="hidden grid grid-cols-1 md:grid-cols-2 gap-3"
+            ></div>
+          </section>
+
+          <!-- Past 10 Days Card -->
+          <section id="history-card" class="hidden rounded-2xl bg-white text-slate-900 p-5 md:p-6 shadow-sm border border-slate-200/70 md:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-semibold text-slate-800">Past 10 Days</h3>
+              <span class="text-xs text-slate-400">High / Low</span>
+            </div>
+            <div id="history-list" class="flex flex-col gap-2.5">
+              <p class="text-xs text-slate-500">Loading past 10 days...</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
